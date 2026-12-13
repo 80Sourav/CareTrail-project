@@ -58,8 +58,8 @@ Prescription processing:
 **1. Clone the repository**
 
 ```bash
-git clone https://github.com/80Sourav/CareTrail.git
-cd CareTrail
+git clone https://github.com/80Sourav/CareTrail-project.git
+cd CareTrail-project
 ```
 
 **2. Backend Setup**
