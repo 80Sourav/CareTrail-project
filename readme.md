@@ -57,11 +57,10 @@ Prescription processing:
 
 **1. Clone the repository**
 
-Copy the HTTPS URL from **Code** on this page and replace `<repository-url>` in the command below.
-
-`git clone <repository-url> CareTrail`
-
-`cd CareTrail`
+```bash
+git clone https://github.com/80Sourav/CareTrail.git
+cd CareTrail
+```
 
 **2. Backend Setup**
 
