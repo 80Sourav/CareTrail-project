@@ -53,6 +53,8 @@ const normalizeMedicine = (med, userId, prescriptionId) => {
   return {
     user: userId,
     prescription: prescriptionId,
+    // A prescription does not establish how much stock the user has.
+    refillStock: null,
     name: med && med.name && String(med.name).trim() ? String(med.name).trim() : 'Not specified',
     dosage: med && med.dosage && String(med.dosage).trim() ? String(med.dosage).trim() : 'Not specified',
     frequency:
@@ -77,24 +79,26 @@ export const uploadPrescription = async (req, res, next) => {
     const { title, doctorName, hospitalName } = req.body;
     const filePath = req.file.path.replace(/\\/g, '/');
 
-    console.log('[Prescription Pipeline] Step 1: Running Tesseract OCR on uploaded file:', filePath);
     const extractedText = await extractTextFromImage(filePath);
-
-    console.log('[Prescription Pipeline] Step 2: Running Gemini/Groq AI Analysis on extracted text...');
-    const aiResult = await simplifyMedicalText(extractedText);
+    const analysis = await simplifyMedicalText(extractedText);
+    const aiResult = analysis || { medicines: [], precautions: [], simpleSummary: '' };
+    const message = analysis ? 'Prescription analyzed and saved' : 'Prescription saved without AI analysis';
 
     const userId = req.user ? req.user._id : 'usr_demo';
 
+    const defaultTitle = aiResult.doctorName && aiResult.doctorName !== 'Not specified'
+      ? `Prescription from ${aiResult.doctorName}`
+      : 'Medical Prescription';
     const prescriptionData = {
       user: userId,
-      title: title && title.trim() ? title.trim() : (aiResult.doctorName !== 'Not specified' ? `Prescription from ${aiResult.doctorName}` : 'Medical Prescription'),
+      title: title?.trim() || defaultTitle,
       doctorName: doctorName && doctorName.trim() ? doctorName.trim() : (aiResult.doctorName || 'Not specified'),
       hospitalName: hospitalName && hospitalName.trim() ? hospitalName.trim() : (aiResult.hospitalName || 'Not specified'),
       filePath,
       extractedText,
       aiSummary: aiResult,
-      status: 'processed',
-      aiProcessedAt: new Date(),
+      status: analysis ? 'processed' : 'failed',
+      aiProcessedAt: analysis ? new Date() : null,
     };
 
     if (isValidObjectId(userId)) {
@@ -112,9 +116,9 @@ export const uploadPrescription = async (req, res, next) => {
           }
         }
 
-        return successResponse(res, 201, 'Prescription uploaded and analyzed successfully', newPrescription);
+        return successResponse(res, 201, message, newPrescription);
       } catch (dbErr) {
-        console.error('[Prescription Pipeline DB Error]:', dbErr.message);
+        return next(dbErr);
       }
     }
 
@@ -125,7 +129,7 @@ export const uploadPrescription = async (req, res, next) => {
       createdAt: new Date().toISOString(),
     };
     mockPrescriptions.unshift(mockObj);
-    return successResponse(res, 201, 'Prescription uploaded and analyzed (Demo Mode)', mockObj);
+    return successResponse(res, 201, message, mockObj);
   } catch (error) {
     next(error);
   }
