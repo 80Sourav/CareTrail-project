@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { Pill, Plus, Search } from 'lucide-react';
 import MedicineCard from '../components/medicines/MedicineCard';
 import MedicineFormModal from '../components/medicines/MedicineFormModal';
 import LoadingSpinner from '../components/common/LoadingSpinner';
@@ -57,21 +56,14 @@ const Medicines = () => {
     }
   };
 
-  const filteredMedicines = medicines.filter((m) =>
-    m.name.toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredMedicines = medicines.filter((m) => m.name.toLowerCase().includes(search.toLowerCase()));
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 flex items-center gap-2">
-            <Pill className="w-6 h-6 text-teal-600" />
-            Medicine Inventory & Schedule
-          </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Track active dosages, refill stocks, and timing instructions
-          </p>
+          <h1>Medicines</h1>
+          <p>Check your doses and see when to refill.</p>
         </div>
 
         <button
@@ -79,33 +71,32 @@ const Medicines = () => {
             setEditingMedicine(null);
             setIsModalOpen(true);
           }}
-          className="inline-flex items-center px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-teal-600 hover:bg-teal-700 shadow-xs transition-all"
+          className="primary"
         >
-          <Plus className="w-4 h-4 mr-2" />
-          Add Medicine
+          Add medicine
         </button>
       </div>
 
       {/* Search Input */}
       <div className="relative max-w-md">
-        <Search className="w-5 h-5 text-slate-400 absolute left-3.5 top-3" />
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Filter medicines by name..."
-          className="w-full pl-11 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:border-teal-600"
+          aria-label="Search by medicine name"
+          placeholder="Search by medicine name"
+          className="w-full pl-4 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:border-[var(--accent)]"
         />
       </div>
 
       {loading ? (
         <LoadingSpinner size="large" message="Loading medicine inventory..." />
       ) : filteredMedicines.length === 0 ? (
-        <div className="p-12 text-center med-card bg-white rounded-2xl border border-slate-200 text-slate-500 text-sm">
-          No medicines found. Click "Add Medicine" or upload a prescription to extract items automatically!
+        <div className="p-12 text-left med-card bg-white rounded-2xl border border-slate-200 text-slate-500 text-sm">
+          No matching medicines. Try a different name or add a medicine.
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="recordlist">
           {filteredMedicines.map((med) => (
             <MedicineCard
               key={med._id}

@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { User, Save } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useNotification } from '../context/NotificationContext';
 import * as authService from '../services/authService';
 
 const Profile = () => {
-  const { user, updateUser } = useAuth();
+  const { user, updateUser, logout } = useAuth();
+  const navigate = useNavigate();
   const { addNotification } = useNotification();
 
   const [formData, setFormData] = useState({
@@ -57,42 +58,37 @@ const Profile = () => {
   };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-8 animate-fade-in">
+    <div className="max-w-3xl mx-auto space-y-8">
       <div>
-        <h1 className="text-2xl font-extrabold text-slate-900 flex items-center gap-2">
-          <User className="w-6 h-6 text-teal-600" />
-          Patient Medical Profile
-        </h1>
-        <p className="text-xs text-slate-500 mt-1">
-          Manage your personal details, blood group, emergency contacts, and known allergies
-        </p>
+        <h1>My profile</h1>
+        <p>Manage your personal details, blood group, emergency contacts, and known allergies</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="med-card p-8 bg-white border border-slate-200 shadow-xs rounded-2xl space-y-6">
+      <form onSubmit={handleSubmit} className="med-card p-8 border space-y-6">
         {/* Personal Details */}
         <div className="space-y-4">
-          <h2 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-            Personal Information
-          </h2>
+          <h2>Personal Information</h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              <label htmlFor="full-name" className="block mb-1">
                 Full Name
               </label>
               <input
+                id="full-name"
                 type="text"
                 required
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-teal-600"
+                className="w-full px-4 py-2.5 text-sm focus:outline-none focus:border-[var(--accent)]"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              <label htmlFor="email-address" className="block mb-1">
                 Email Address
               </label>
               <input
+                id="email-address"
                 type="email"
                 disabled
                 value={formData.email}
@@ -103,25 +99,27 @@ const Profile = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              <label htmlFor="phone-number" className="block mb-1">
                 Phone Number
               </label>
               <input
+                id="phone-number"
                 type="text"
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                 placeholder="+1 555-0192"
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-teal-600"
+                className="w-full px-4 py-2.5 text-sm focus:outline-none focus:border-[var(--accent)]"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              <label htmlFor="blood-group" className="block mb-1">
                 Blood Group
               </label>
               <select
+                id="blood-group"
                 value={formData.bloodGroup}
                 onChange={(e) => setFormData({ ...formData, bloodGroup: e.target.value })}
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-teal-600 font-semibold"
+                className="w-full px-4 py-2.5 text-sm focus:outline-none focus:border-[var(--accent)] font-semibold"
               >
                 <option value="A+">A+</option>
                 <option value="A-">A-</option>
@@ -139,48 +137,52 @@ const Profile = () => {
 
         {/* Critical Health Flags */}
         <div className="space-y-4 pt-4 border-t border-slate-200">
-          <h2 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-            Critical Health Details
-          </h2>
+          <h2>Critical Health Details</h2>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            <label htmlFor="known-allergies-comma-separated" className="block mb-1">
               Known Allergies (Comma separated)
             </label>
             <input
+              id="known-allergies-comma-separated"
               type="text"
               value={formData.allergies}
               onChange={(e) => setFormData({ ...formData, allergies: e.target.value })}
               placeholder="e.g. Penicillin, Peanuts, Aspirin"
-              className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:border-teal-600"
+              className="w-full px-4 py-2.5 placeholder-slate-400 text-sm focus:outline-none focus:border-[var(--accent)]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            <label htmlFor="emergency-contact-phone" className="block mb-1">
               Emergency Contact Phone
             </label>
             <input
+              id="emergency-contact-phone"
               type="text"
               value={formData.emergencyContact}
               onChange={(e) => setFormData({ ...formData, emergencyContact: e.target.value })}
               placeholder="+1 555-9988"
-              className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:border-teal-600"
+              className="w-full px-4 py-2.5 placeholder-slate-400 text-sm focus:outline-none focus:border-[var(--accent)]"
             />
           </div>
         </div>
 
         <div className="flex justify-end pt-4 border-t border-slate-200">
-          <button
-            type="submit"
-            disabled={loading}
-            className="inline-flex items-center px-6 py-3 rounded-xl text-sm font-bold text-white bg-teal-600 hover:bg-teal-700 shadow-xs transition-colors"
-          >
-            <Save className="w-4 h-4 mr-2" />
+          <button type="submit" disabled={loading} className="primary">
             {loading ? 'Saving Profile...' : 'Save Health Profile'}
           </button>
         </div>
       </form>
+      <button
+        className="jump"
+        onClick={() => {
+          logout();
+          navigate('/login', { replace: true });
+        }}
+      >
+        Sign out →
+      </button>
     </div>
   );
 };

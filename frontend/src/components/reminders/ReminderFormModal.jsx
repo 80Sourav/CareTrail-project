@@ -5,7 +5,7 @@ const ReminderFormModal = ({ isOpen, onClose, onSubmit }) => {
   const [formData, setFormData] = useState({
     title: '',
     type: 'medicine',
-    time: '08:00 AM',
+    time: '08:00',
     days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
   });
 
@@ -26,31 +26,33 @@ const ReminderFormModal = ({ isOpen, onClose, onSubmit }) => {
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Set Health Reminder Alarm">
+    <Modal isOpen={isOpen} onClose={onClose} title="Add reminder">
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+          <label htmlFor="reminder-title" className="block mb-1">
             Reminder Title *
           </label>
           <input
+            id="reminder-title"
             type="text"
             required
             value={formData.title}
             onChange={(e) => setFormData({ ...formData, title: e.target.value })}
             placeholder="e.g. Take Morning Antibiotic, Hydration Alarm"
-            className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-teal-600"
+            className="w-full px-4 py-2.5 text-sm focus:outline-none focus:border-[var(--accent)]"
           />
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            <label htmlFor="category" className="block mb-1">
               Category
             </label>
             <select
+              id="category"
               value={formData.type}
               onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-teal-600"
+              className="w-full px-4 py-2.5 text-sm focus:outline-none focus:border-[var(--accent)]"
             >
               <option value="medicine">Medicine Intake</option>
               <option value="appointment">Doctor Appointment</option>
@@ -60,24 +62,23 @@ const ReminderFormModal = ({ isOpen, onClose, onSubmit }) => {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            <label htmlFor="alarm-time" className="block mb-1">
               Alarm Time *
             </label>
             <input
-              type="text"
+              id="alarm-time"
+              type="time"
               required
               value={formData.time}
               onChange={(e) => setFormData({ ...formData, time: e.target.value })}
               placeholder="e.g. 08:00 AM or 20:30"
-              className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-teal-600"
+              className="w-full px-4 py-2.5 text-sm focus:outline-none focus:border-[var(--accent)]"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-            Repeat Days
-          </label>
+          <label className="block mb-2">Repeat Days</label>
           <div className="flex flex-wrap gap-2">
             {weekDays.map((day) => {
               const isSelected = formData.days.includes(day);
@@ -85,11 +86,10 @@ const ReminderFormModal = ({ isOpen, onClose, onSubmit }) => {
                 <button
                   type="button"
                   key={day}
+                  aria-pressed={isSelected}
                   onClick={() => toggleDay(day)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors border ${
-                    isSelected
-                      ? 'bg-teal-600 text-white border-teal-600'
-                      : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                    isSelected ? 'primary' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
                   }`}
                 >
                   {day}
@@ -107,10 +107,7 @@ const ReminderFormModal = ({ isOpen, onClose, onSubmit }) => {
           >
             Cancel
           </button>
-          <button
-            type="submit"
-            className="px-5 py-2 text-sm font-bold text-white bg-teal-600 hover:bg-teal-700 rounded-xl transition-colors shadow-xs"
-          >
+          <button type="submit" disabled={!formData.days.length} className="primary">
             Save Reminder
           </button>
         </div>

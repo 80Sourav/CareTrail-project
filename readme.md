@@ -76,6 +76,12 @@ Create a `.env` file inside `backend` and configure:
 - `GEMINI_API_KEY=your_gemini_api_key`
 - `GROQ_API_KEY=your_groq_api_key` (optional alternative)
 
+Set at least one provider key to enable analysis and chat. Omit unused keys. The backend tries Gemini first and Groq second. The optional `GEMINI_MODEL` and `GROQ_MODEL` settings override the defaults in `services/aiService.js`.
+
+Run `node testGemini.js` from `backend` to check each configured provider with a synthetic document and a chat question. This uses two API calls per configured provider. Keep keys in the backend environment only.
+
+Without a working provider, CareTrail still saves the file and any text read by OCR. The UI reports unavailable analysis and no medicine is added. PDF uploads are stored for viewing. Upload a clear image for OCR.
+
 Use a private, persistent `JWT_SECRET` to keep sessions valid across restarts. If you omit it, the server generates a temporary key at startup.
 
 Start the backend:

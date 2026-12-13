@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { ClipboardList, ShieldAlert, Heart, Activity, Plus, X, Save, CheckCircle2 } from 'lucide-react';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import { useNotification } from '../context/NotificationContext';
 import * as medicalHistoryService from '../services/medicalHistoryService';
@@ -85,33 +84,27 @@ const MedicalHistory = () => {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 animate-fade-in">
+    <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-extrabold text-slate-900 flex items-center gap-2">
-          <ClipboardList className="w-6 h-6 text-teal-600" />
-          Patient Medical History
-        </h1>
-        <p className="text-xs text-slate-500 mt-1">
-          Maintain an up-to-date record of your conditions, allergies, surgeries, and vaccinations
-        </p>
+        <h1>Medical history</h1>
+        <p>Record your conditions, allergies and vaccinations.</p>
       </div>
 
       <form onSubmit={handleSave} className="space-y-6">
         {/* Basic Health Vitals */}
-        <div className="med-card p-6 bg-white border border-slate-200 shadow-xs rounded-2xl space-y-4">
-          <h2 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-            <Activity className="w-4 h-4 text-teal-600" /> Vitals & Emergency
-          </h2>
+        <div className="med-card p-6 border space-y-4">
+          <h2>Vitals & Emergency</h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              <label htmlFor="blood-group" className="block mb-1">
                 Blood Group
               </label>
               <select
+                id="blood-group"
                 value={bloodGroup}
                 onChange={(e) => setBloodGroup(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-semibold text-sm focus:outline-none focus:border-teal-600"
+                className="w-full px-4 py-2.5 font-semibold text-sm focus:outline-none focus:border-[var(--accent)]"
               >
                 <option value="A+">A+</option>
                 <option value="A-">A-</option>
@@ -126,25 +119,24 @@ const MedicalHistory = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              <label htmlFor="emergency-contact-phone" className="block mb-1">
                 Emergency Contact Phone
               </label>
               <input
+                id="emergency-contact-phone"
                 type="text"
                 value={emergencyContact}
                 onChange={(e) => setEmergencyContact(e.target.value)}
                 placeholder="+1 555-0199"
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-teal-600"
+                className="w-full px-4 py-2.5 text-sm focus:outline-none focus:border-[var(--accent)]"
               />
             </div>
           </div>
         </div>
 
         {/* Chronic Conditions */}
-        <div className="med-card p-6 bg-white border border-slate-200 shadow-xs rounded-2xl space-y-3">
-          <h2 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-            <Heart className="w-4 h-4 text-rose-500" /> Chronic Medical Conditions
-          </h2>
+        <div className="med-card p-6 border space-y-3">
+          <h2>Chronic Medical Conditions</h2>
 
           <div className="flex gap-2">
             <input
@@ -152,14 +144,14 @@ const MedicalHistory = () => {
               value={newCondition}
               onChange={(e) => setNewCondition(e.target.value)}
               placeholder="Add condition (e.g. Hypertension, Type 2 Diabetes)"
-              className="flex-1 px-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:border-teal-600"
+              className="min-w-0 flex-1 px-4 py-2 text-xs focus:outline-none focus:border-[var(--accent)]"
             />
             <button
               type="button"
               onClick={() => addTag(conditions, setConditions, newCondition, setNewCondition)}
-              className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-bold text-xs flex items-center gap-1"
+              className="primary"
             >
-              <Plus className="w-4 h-4" /> Add
+              Add
             </button>
           </div>
 
@@ -178,7 +170,7 @@ const MedicalHistory = () => {
                     onClick={() => removeTag(conditions, setConditions, i)}
                     className="ml-2 text-rose-500 hover:text-rose-700"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    Remove
                   </button>
                 </span>
               ))
@@ -187,10 +179,8 @@ const MedicalHistory = () => {
         </div>
 
         {/* Known Allergies */}
-        <div className="med-card p-6 bg-white border border-slate-200 shadow-xs rounded-2xl space-y-3">
-          <h2 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 text-amber-500" /> Known Allergies & Sensitivities
-          </h2>
+        <div className="med-card p-6 border space-y-3">
+          <h2>Known Allergies & Sensitivities</h2>
 
           <div className="flex gap-2">
             <input
@@ -198,14 +188,14 @@ const MedicalHistory = () => {
               value={newAllergy}
               onChange={(e) => setNewAllergy(e.target.value)}
               placeholder="Add allergy (e.g. Penicillin, Peanuts, Aspirin)"
-              className="flex-1 px-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:border-teal-600"
+              className="min-w-0 flex-1 px-4 py-2 text-xs focus:outline-none focus:border-[var(--accent)]"
             />
             <button
               type="button"
               onClick={() => addTag(allergies, setAllergies, newAllergy, setNewAllergy)}
-              className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-bold text-xs flex items-center gap-1"
+              className="primary"
             >
-              <Plus className="w-4 h-4" /> Add
+              Add
             </button>
           </div>
 
@@ -224,7 +214,7 @@ const MedicalHistory = () => {
                     onClick={() => removeTag(allergies, setAllergies, i)}
                     className="ml-2 text-amber-600 hover:text-amber-800"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    Remove
                   </button>
                 </span>
               ))
@@ -234,60 +224,74 @@ const MedicalHistory = () => {
 
         {/* Past Surgeries & Vaccinations */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="med-card p-6 bg-white border border-slate-200 shadow-xs rounded-2xl space-y-3">
-            <h2 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Past Surgeries & Procedures</h2>
+          <div className="med-card p-6 border space-y-3">
+            <h2>Past Surgeries & Procedures</h2>
             <div className="flex gap-2">
               <input
                 type="text"
                 value={newSurgery}
                 onChange={(e) => setNewSurgery(e.target.value)}
                 placeholder="e.g. Appendectomy (2020)"
-                className="flex-1 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:border-teal-600"
+                className="min-w-0 flex-1 px-3 py-1.5 text-xs focus:outline-none focus:border-[var(--accent)]"
               />
               <button
                 type="button"
                 onClick={() => addTag(pastSurgeries, setPastSurgeries, newSurgery, setNewSurgery)}
-                className="px-3 py-1.5 bg-teal-600 text-white rounded-xl font-bold text-xs"
+                className="primary"
               >
                 Add
               </button>
             </div>
             <div className="flex flex-wrap gap-2 pt-1">
               {pastSurgeries.map((item, i) => (
-                <span key={i} className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-800 border border-slate-200">
+                <span
+                  key={i}
+                  className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-800 border border-slate-200"
+                >
                   {item}
-                  <button type="button" onClick={() => removeTag(pastSurgeries, setPastSurgeries, i)} className="ml-1.5 text-slate-400 hover:text-slate-600">
-                    <X className="w-3 h-3" />
+                  <button
+                    type="button"
+                    onClick={() => removeTag(pastSurgeries, setPastSurgeries, i)}
+                    className="ml-1.5 text-slate-400 hover:text-slate-600"
+                  >
+                    Remove
                   </button>
                 </span>
               ))}
             </div>
           </div>
 
-          <div className="med-card p-6 bg-white border border-slate-200 shadow-xs rounded-2xl space-y-3">
-            <h2 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Immunizations & Vaccinations</h2>
+          <div className="med-card p-6 border space-y-3">
+            <h2>Immunizations & Vaccinations</h2>
             <div className="flex gap-2">
               <input
                 type="text"
                 value={newVaccine}
                 onChange={(e) => setNewVaccine(e.target.value)}
                 placeholder="e.g. Tetanus Booster (2024)"
-                className="flex-1 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:border-teal-600"
+                className="min-w-0 flex-1 px-3 py-1.5 text-xs focus:outline-none focus:border-[var(--accent)]"
               />
               <button
                 type="button"
                 onClick={() => addTag(vaccinations, setVaccinations, newVaccine, setNewVaccine)}
-                className="px-3 py-1.5 bg-teal-600 text-white rounded-xl font-bold text-xs"
+                className="primary"
               >
                 Add
               </button>
             </div>
             <div className="flex flex-wrap gap-2 pt-1">
               {vaccinations.map((item, i) => (
-                <span key={i} className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-teal-50 text-teal-800 border border-teal-200">
+                <span
+                  key={i}
+                  className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-teal-50 text-teal-800 border border-teal-200"
+                >
                   {item}
-                  <button type="button" onClick={() => removeTag(vaccinations, setVaccinations, i)} className="ml-1.5 text-teal-600 hover:text-teal-800">
-                    <X className="w-3 h-3" />
+                  <button
+                    type="button"
+                    onClick={() => removeTag(vaccinations, setVaccinations, i)}
+                    className="ml-1.5 text-teal-600 hover:text-teal-800"
+                  >
+                    Remove
                   </button>
                 </span>
               ))}
@@ -296,27 +300,26 @@ const MedicalHistory = () => {
         </div>
 
         {/* Additional Doctor Notes */}
-        <div className="med-card p-6 bg-white border border-slate-200 shadow-xs rounded-2xl space-y-2">
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+        <div className="med-card p-6 border space-y-2">
+          <label
+            htmlFor="additional-patient-doctor-notes"
+            className="block text-xs font-bold text-slate-700 uppercase tracking-wider"
+          >
             Additional Patient & Doctor Notes
           </label>
           <textarea
+            id="additional-patient-doctor-notes"
             rows={3}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Specify any relevant health notes or physician preferences..."
-            className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:outline-none focus:border-teal-600"
+            className="w-full px-4 py-3 text-xs focus:outline-none focus:border-[var(--accent)]"
           />
         </div>
 
         {/* Action Button */}
         <div className="flex justify-end">
-          <button
-            type="submit"
-            disabled={saving}
-            className="px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm flex items-center space-x-2 shadow-xs transition-colors"
-          >
-            <Save className="w-4 h-4" />
+          <button type="submit" disabled={saving} className="primary">
             <span>{saving ? 'Saving Medical History...' : 'Save Medical History'}</span>
           </button>
         </div>

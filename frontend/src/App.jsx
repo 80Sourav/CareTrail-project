@@ -4,7 +4,6 @@ import { AuthProvider } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
 
 import Navbar from './components/common/Navbar';
-import Sidebar from './components/common/Sidebar';
 import Footer from './components/common/Footer';
 import ProtectedRoute from './components/common/ProtectedRoute';
 
@@ -24,13 +23,11 @@ function App() {
     <Router>
       <AuthProvider>
         <NotificationProvider>
-          <div className="flex flex-col min-h-screen">
+          <div className="shell">
             <Navbar />
 
-            <div className="flex-1 flex max-w-7xl w-full mx-auto">
-              <Sidebar />
-
-              <main className="flex-1 p-4 sm:p-6 lg:p-8 min-w-0">
+            <div className="stage">
+              <main>
                 <Routes>
                   {/* Public Auth Routes */}
                   <Route path="/login" element={<Login />} />
@@ -49,9 +46,8 @@ function App() {
                   </Route>
                 </Routes>
               </main>
+              <Footer />
             </div>
-
-            <Footer />
           </div>
         </NotificationProvider>
       </AuthProvider>

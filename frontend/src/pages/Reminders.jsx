@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { Bell, Plus } from 'lucide-react';
 import ReminderCard from '../components/reminders/ReminderCard';
 import ReminderFormModal from '../components/reminders/ReminderFormModal';
 import LoadingSpinner from '../components/common/LoadingSpinner';
@@ -44,13 +43,8 @@ const Reminders = () => {
       await reminderService.updateReminder(reminder._id, {
         isActive: !reminder.isActive,
       });
-      setReminders((prev) =>
-        prev.map((r) => (r._id === reminder._id ? { ...r, isActive: !r.isActive } : r))
-      );
-      addNotification(
-        `Reminder ${!reminder.isActive ? 'activated' : 'deactivated'}`,
-        'info'
-      );
+      setReminders((prev) => prev.map((r) => (r._id === reminder._id ? { ...r, isActive: !r.isActive } : r)));
+      addNotification(`Reminder ${!reminder.isActive ? 'activated' : 'deactivated'}`, 'info');
     } catch (err) {
       console.error('Failed to toggle reminder:', err);
       addNotification('Failed to toggle status', 'error');
@@ -69,51 +63,39 @@ const Reminders = () => {
   };
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 flex items-center gap-2">
-            <Bell className="w-6 h-6 text-teal-600" />
-            Health Reminders & Daily Alarms
-          </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Configure alarms for medicine doses, refills, and appointments
-          </p>
+          <h1>Reminders</h1>
+          <p>Set reminders for medicines, refills and visits.</p>
         </div>
 
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="inline-flex items-center px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-teal-600 hover:bg-teal-700 shadow-xs transition-all"
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          Add Reminder
+        <button onClick={() => setIsModalOpen(true)} className="primary">
+          Add reminder
         </button>
       </div>
 
       {loading ? (
         <LoadingSpinner size="large" message="Loading your health alarms..." />
       ) : reminders.length === 0 ? (
-        <div className="p-12 text-center med-card bg-white rounded-2xl border border-slate-200 text-slate-500 text-sm">
-          No reminders configured. Click "Add Reminder" to get started!
+        <div className="p-12 text-left med-card bg-white rounded-2xl border border-slate-200 text-slate-500 text-sm">
+          No reminders scheduled.
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="recordlist">
           {reminders.map((rem) => (
-            <ReminderCard
-              key={rem._id}
-              reminder={rem}
-              onDelete={handleDelete}
-              onToggle={handleToggle}
-            />
+            <ReminderCard key={rem._id} reminder={rem} onDelete={handleDelete} onToggle={handleToggle} />
           ))}
         </div>
       )}
 
-      <ReminderFormModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onSubmit={handleCreate}
-      />
+      {isModalOpen && (
+        <ReminderFormModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          onSubmit={handleCreate}
+        />
+      )}
     </div>
   );
 };

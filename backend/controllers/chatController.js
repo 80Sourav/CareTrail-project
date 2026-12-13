@@ -48,7 +48,7 @@ export const sendChatMessage = async (req, res, next) => {
     const { message } = req.body;
     const userId = req.user ? req.user._id : 'usr_demo';
 
-    if (!message || !message.trim()) {
+    if (typeof message !== 'string' || !message.trim()) {
       return errorResponse(res, 400, 'Message text is required');
     }
 
@@ -57,7 +57,7 @@ export const sendChatMessage = async (req, res, next) => {
       doctorName: 'Not specified',
       hospitalName: 'Not specified',
       extractedText: '',
-      simpleSummary: 'General health prescription',
+      simpleSummary: '',
       medicines: [],
     };
 
@@ -93,9 +93,14 @@ export const sendChatMessage = async (req, res, next) => {
       }
     }
 
-    // Generate AI response
-    console.log(`[Chat Assistant] Processing message for prescription ${id}: "${message}"`);
+    if (!prescriptionContext.extractedText && !prescriptionContext.simpleSummary && !prescriptionContext.medicines.length) {
+      return errorResponse(res, 422, 'No readable text is available. Upload a clearer image to use chat.');
+    }
+
     const aiAnswer = await chatAboutPrescription(prescriptionContext, message.trim(), existingMessages);
+    if (!aiAnswer) {
+      return errorResponse(res, 503, 'AI chat is unavailable. Your question was not saved. Please try again later.');
+    }
 
     const userMessageObj = { role: 'user', content: message.trim(), timestamp: new Date() };
     const assistantMessageObj = { role: 'assistant', content: aiAnswer, timestamp: new Date() };
