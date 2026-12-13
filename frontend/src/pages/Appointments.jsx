@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { Calendar, Plus } from 'lucide-react';
 import AppointmentCard from '../components/appointments/AppointmentCard';
 import AppointmentFormModal from '../components/appointments/AppointmentFormModal';
 import LoadingSpinner from '../components/common/LoadingSpinner';
@@ -57,16 +56,11 @@ const Appointments = () => {
   };
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 flex items-center gap-2">
-            <Calendar className="w-6 h-6 text-teal-600" />
-            Doctor Appointments
-          </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Manage upcoming consultations, clinic visits, and health checkups
-          </p>
+          <h1>Appointments</h1>
+          <p>Keep track of visits and notes for your next appointment.</p>
         </div>
 
         <button
@@ -74,21 +68,20 @@ const Appointments = () => {
             setEditingAppt(null);
             setIsModalOpen(true);
           }}
-          className="inline-flex items-center px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-teal-600 hover:bg-teal-700 shadow-xs transition-all"
+          className="primary"
         >
-          <Plus className="w-4 h-4 mr-2" />
-          Schedule Visit
+          Add appointment
         </button>
       </div>
 
       {loading ? (
         <LoadingSpinner size="large" message="Loading appointment schedule..." />
       ) : appointments.length === 0 ? (
-        <div className="p-12 text-center med-card bg-white rounded-2xl border border-slate-200 text-slate-500 text-sm">
-          No appointments scheduled. Click "Schedule Visit" to add one!
+        <div className="p-12 text-left med-card bg-white rounded-2xl border border-slate-200 text-slate-500 text-sm">
+          No appointments scheduled.
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="recordlist">
           {appointments.map((appt) => (
             <AppointmentCard
               key={appt._id}
