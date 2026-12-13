@@ -50,7 +50,7 @@ export const updateUserProfile = async (req, res, next) => {
     return successResponse(res, 200, 'Profile updated successfully (Demo Mode)', {
       _id: userId,
       name: name || 'Demo Patient',
-      email: req.user ? req.user.email : 'patient@mediguide.ai',
+      email: req.user ? req.user.email : 'patient@caretrail.example',
       phone: phone || '+1 555-0192',
       bloodGroup: bloodGroup || 'O+',
       allergies: allergies || ['Penicillin'],

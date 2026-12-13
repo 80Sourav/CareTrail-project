@@ -165,7 +165,7 @@ const PrescriptionDetails = () => {
         <div className="p-5 rounded-2xl bg-teal-50/70 border border-teal-200/80 space-y-2">
           <h3 className="text-xs font-bold text-teal-900 uppercase tracking-wider flex items-center gap-1.5">
             <Sparkles className="w-4 h-4 text-teal-700" />
-            MedGuide AI Summary
+            CareTrail AI Summary
           </h3>
           <p className="text-sm text-slate-800 leading-relaxed font-medium">
             {ai.simpleSummary || 'Prescription processed. Review medicine breakdown below.'}

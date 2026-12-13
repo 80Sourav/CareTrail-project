@@ -16,14 +16,14 @@ const Navbar = () => {
     <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-xs">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          {/* Brand Logo - MedGuide */}
-          <Link to="/" className="flex items-center space-x-3 group">
+          {/* Brand Logo - CareTrail */}
+          <Link to="/" className="flex items-center space-x-2 sm:space-x-3 group">
             <div className="w-10 h-10 rounded-xl bg-teal-600 flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform">
               <HeartPulse className="w-6 h-6" />
             </div>
             <div>
               <span className="text-xl font-extrabold text-slate-900 tracking-tight">
-                Med<span className="text-teal-600">Guide</span>
+                Care<span className="text-teal-600">Trail</span>
               </span>
               <span className="hidden sm:inline-block ml-2 text.xs px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200 font-medium text-xs">
                 Prescription & Health Assistant
@@ -61,16 +61,16 @@ const Navbar = () => {
               </button>
             </div>
           ) : (
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-1 sm:space-x-3">
               <Link
                 to="/login"
-                className="px-4 py-2 text-sm font-semibold text-slate-700 hover:text-teal-700 transition-colors"
+                className="px-2 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:text-teal-700 transition-colors"
               >
                 Sign In
               </Link>
               <Link
                 to="/register"
-                className="px-4 py-2 text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow-xs transition-colors"
+                className="px-2 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow-xs transition-colors"
               >
                 Get Started
               </Link>

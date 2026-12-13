@@ -1,11 +1,16 @@
+import { randomBytes } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 
+const jwtSecret = process.env.JWT_SECRET || randomBytes(32);
+
+if (!process.env.JWT_SECRET) {
+  console.warn('JWT_SECRET is missing. Local sessions will expire when the server restarts.');
+}
+
 const generateToken = (userId) => {
-  return jwt.sign(
-    { id: userId },
-    process.env.JWT_SECRET || 'mediguide_super_secret_jwt_key_2026',
-    { expiresIn: '30d' }
-  );
+  return jwt.sign({ id: userId }, jwtSecret, { expiresIn: '30d' });
 };
+
+export const verifyToken = (token) => jwt.verify(token, jwtSecret);
 
 export default generateToken;

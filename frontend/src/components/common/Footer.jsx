@@ -7,7 +7,7 @@ const Footer = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
         <div className="flex items-center space-x-2">
           <HeartPulse className="w-4 h-4 text-teal-600" />
-          <span className="font-bold text-slate-800">MedGuide Platform</span>
+          <span className="font-bold text-slate-800">CareTrail Platform</span>
           <span>&copy; {new Date().getFullYear()} All rights reserved.</span>
         </div>
         <div className="flex items-center space-x-4 font-medium">

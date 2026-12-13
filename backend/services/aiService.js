@@ -38,7 +38,7 @@ const parseAIJSONResponse = (rawContent) => {
  */
 export const simplifyMedicalText = async (extractedText) => {
   const promptText = `
-You are MedGuide's medical prescription analysis assistant.
+You are CareTrail's medical prescription analysis assistant.
 Analyze the following raw OCR extracted prescription text.
 
 Raw Prescription Text:
@@ -149,7 +149,7 @@ Rule: If any field value is missing, unclear, or unavailable from the text, retu
  */
 export const chatAboutPrescription = async (prescriptionContext, userMessage, chatHistory = []) => {
   const systemPrompt = `
-You are MedGuide's Prescription Assistant.
+You are CareTrail's Prescription Assistant.
 You are helping a patient understand their specific prescription.
 
 Prescription Context:

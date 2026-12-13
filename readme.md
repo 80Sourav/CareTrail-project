@@ -1,6 +1,6 @@
-# 🏥 MedGuide — AI-Powered Healthcare Management
+# 🏥 CareTrail — AI-Powered Healthcare Management
 
-**MedGuide** is a full-stack healthcare management application built using the MERN stack. It helps users manage prescriptions, medicines, appointments, reminders, and medical history in one place.
+**CareTrail** is a full-stack healthcare management application built using the MERN stack. It helps users manage prescriptions, medicines, appointments, reminders, and medical history in one place.
 
 The application integrates **OCR and Generative AI** to extract information from uploaded prescriptions and provide easy-to-understand medical summaries.
 
@@ -57,9 +57,11 @@ Prescription processing:
 
 **1. Clone the repository**
 
-`git clone https://github.com/80Sourav/MedGuide.git`
+Copy the HTTPS URL from **Code** on this page and replace `<repository-url>` in the command below.
 
-`cd MedGuide`
+`git clone <repository-url> CareTrail`
+
+`cd CareTrail`
 
 **2. Backend Setup**
 
@@ -74,6 +76,8 @@ Create a `.env` file inside `backend` and configure:
 - `JWT_SECRET=your_secure_jwt_secret`
 - `GEMINI_API_KEY=your_gemini_api_key`
 - `GROQ_API_KEY=your_groq_api_key` (optional alternative)
+
+Use a private, persistent `JWT_SECRET` to keep sessions valid across restarts. If you omit it, the server generates a temporary key at startup.
 
 Start the backend:
 
@@ -99,9 +103,9 @@ Open **http://localhost:3000** in your browser.
 
 ## 🔐 Security & Development Status
 
-MedGuide is currently a development/portfolio project, not a production-ready medical platform.
+CareTrail is currently a development/portfolio project, not a production-ready medical platform.
 
-Before deploying publicly, the development authentication fallback must be removed, uploaded prescriptions must be protected from unauthorized access, and hardcoded JWT secret fallbacks must be eliminated. PDF upload handling also requires additional OCR support.
+Before deploying publicly, remove the development authentication fallback and protect uploaded prescriptions from unauthorized access. PDF upload handling also requires additional OCR support.
 
 Never commit `.env` files, API keys, or private medical documents.
 
@@ -121,6 +125,6 @@ GitHub: https://github.com/80Sourav
 
 ---
 
-*⚕️ Disclaimer: MedGuide is an educational project. AI-generated medical information may contain errors and must not replace professional medical advice.*
+*⚕️ Disclaimer: CareTrail is an educational project. AI-generated medical information may contain errors and must not replace professional medical advice.*
 
 **Made with ❤️ using the MERN Stack and AI.**

@@ -105,7 +105,7 @@ export const getMe = async (req, res, next) => {
     return successResponse(res, 200, 'Demo user profile', {
       _id: 'usr_demo',
       name: 'Demo Patient',
-      email: 'patient@mediguide.ai',
+      email: 'patient@caretrail.example',
       phone: '+1 555-0192',
       bloodGroup: 'O+',
       allergies: ['Penicillin', 'Peanuts'],

@@ -39,7 +39,7 @@ const Register = () => {
           <div className="mx-auto w-14 h-14 rounded-2xl bg-teal-600 flex items-center justify-center text-white shadow-xs">
             <HeartPulse className="w-8 h-8" />
           </div>
-          <h2 className="text-2xl font-extrabold text-slate-900">Create MedGuide Account</h2>
+          <h2 className="text-2xl font-extrabold text-slate-900">Create CareTrail Account</h2>
           <p className="text-xs text-slate-500">
             Start scanning prescriptions & organizing your healthcare schedule
           </p>

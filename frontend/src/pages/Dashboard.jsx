@@ -53,7 +53,7 @@ const Dashboard = () => {
         <div className="space-y-2 max-w-xl">
           <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-white text-xs font-semibold">
             <HeartPulse className="w-3.5 h-3.5" />
-            <span>MedGuide Healthcare Portal</span>
+            <span>CareTrail Healthcare Portal</span>
           </div>
           <h1 className="text-3xl font-extrabold tracking-tight">Patient Overview</h1>
           <p className="text-sm text-teal-50 leading-relaxed font-medium">

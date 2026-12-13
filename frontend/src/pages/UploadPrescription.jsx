@@ -53,7 +53,7 @@ const UploadPrescription = () => {
         </div>
         <h1 className="text-3xl font-extrabold text-slate-900">Upload Prescription Document</h1>
         <p className="text-sm text-slate-600 max-w-lg mx-auto">
-          Upload your physician's prescription. MedGuide runs Tesseract OCR to read text and AI to organize medicine names, dosages, and schedules.
+          Upload your physician's prescription. CareTrail runs Tesseract OCR to read text and AI to organize medicine names, dosages, and schedules.
         </p>
       </div>
 

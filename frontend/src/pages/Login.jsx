@@ -18,7 +18,7 @@ const Login = () => {
     setLoading(true);
     try {
       await login(email, password);
-      addNotification('Welcome back to MedGuide!', 'success');
+      addNotification('Welcome back to CareTrail!', 'success');
       navigate('/');
     } catch (err) {
       console.error('Login error:', err);
@@ -38,7 +38,7 @@ const Login = () => {
           <div className="mx-auto w-14 h-14 rounded-2xl bg-teal-600 flex items-center justify-center text-white shadow-xs">
             <HeartPulse className="w-8 h-8" />
           </div>
-          <h2 className="text-2xl font-extrabold text-slate-900">Sign In to MedGuide</h2>
+          <h2 className="text-2xl font-extrabold text-slate-900">Sign In to CareTrail</h2>
           <p className="text-xs text-slate-500">
             Access your prescription breakdown, health history & schedule
           </p>

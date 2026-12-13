@@ -1,7 +1,7 @@
 {
-  "name": "mediguide-ai-backend",
+  "name": "caretrail-backend",
   "version": "1.0.0",
-  "description": "Backend API for MediGuide AI platform",
+  "description": "Backend API for CareTrail",
   "main": "server.js",
   "type": "module",
   "scripts": {

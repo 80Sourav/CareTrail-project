@@ -1,5 +1,4 @@
-import dotenv from 'dotenv';
-dotenv.config();
+import 'dotenv/config';
 
 import express from 'express';
 import cors from 'cors';
@@ -42,7 +41,7 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'healthy',
-    app: 'MedGuide API',
+    app: 'CareTrail API',
     version: '1.0.0',
     timestamp: new Date(),
   });
@@ -66,7 +65,7 @@ const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
   console.log(
-    `🚀 MedGuide Backend Server running in ${
+    `🚀 CareTrail Backend Server running in ${
       process.env.NODE_ENV || 'development'
     } mode on port ${PORT}`
   );
