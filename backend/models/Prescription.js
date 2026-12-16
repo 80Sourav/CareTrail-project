@@ -24,10 +24,14 @@ const prescriptionSchema = new mongoose.Schema(
       type: Date,
       default: Date.now,
     },
-    filePath: {
+    // Keep the original and its record in a single atomic write.
+    fileData: { type: Buffer, required: true, select: false },
+    fileType: {
       type: String,
+      enum: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
       required: true,
     },
+    filePath: { type: String, select: false }, // Pre-migration records only
     extractedText: {
       type: String,
       default: '',
@@ -48,6 +52,13 @@ const prescriptionSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    toJSON: {
+      // select: false applies to queries, but create() returns all fields.
+      transform(doc, ret) {
+        delete ret.fileData;
+        delete ret.filePath;
+      },
+    },
   }
 );
 

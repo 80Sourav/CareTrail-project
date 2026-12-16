@@ -55,6 +55,8 @@ Prescription processing:
 
 ## ⚙️ Installation
 
+Use Node.js 24 and a running MongoDB instance.
+
 **1. Clone the repository**
 
 ```bash
@@ -66,11 +68,12 @@ cd CareTrail-project
 
 `cd backend`
 
-`npm install`
+`npm ci`
 
-Create a `.env` file inside `backend` and configure:
+Copy `backend/.env.example` to `backend/.env` and configure the following values.
 
 - `PORT=5000`
+- `FRONTEND_URL=http://localhost:3000`
 - `MONGO_URI=your_mongodb_connection_string`
 - `JWT_SECRET=your_secure_jwt_secret`
 - `GEMINI_API_KEY=your_gemini_api_key`
@@ -82,7 +85,7 @@ Run `node testGemini.js` from `backend` to check each configured provider with a
 
 Without a working provider, CareTrail still saves the file and any text read by OCR. The UI reports unavailable analysis and no medicine is added. PDF uploads are stored for viewing. Upload a clear image for OCR.
 
-Use a private, persistent `JWT_SECRET` to keep sessions valid across restarts. If you omit it, the server generates a temporary key at startup.
+Use a private, persistent `JWT_SECRET` to keep sessions valid across restarts. Local development permits a temporary key. Production requires a configured secret.
 
 Start the backend:
 
@@ -94,7 +97,7 @@ Open another terminal:
 
 `cd frontend`
 
-`npm install`
+`npm ci`
 
 Create `frontend/.env` with:
 
@@ -106,18 +109,38 @@ Start the frontend:
 
 Open **http://localhost:3000** in your browser.
 
-## 🔐 Security & Development Status
+## Deploying a portfolio demo on Render
 
-CareTrail is currently a development/portfolio project, not a production-ready medical platform.
+Use Node.js 24 for both services. Create a **Web Service** for the API and a **Static Site** for the frontend from the same branch.
 
-Before deploying publicly, remove the development authentication fallback and protect uploaded prescriptions from unauthorized access. PDF upload handling also requires additional OCR support.
+| Setting | API | Frontend |
+| --- | --- | --- |
+| Root directory | `backend` | `frontend` |
+| Build command | `npm ci --omit=dev` | `npm ci --include=dev && npm run build` |
+| Start command | `npm start` | — |
+| Publish directory | — | `dist` |
+| Health check path | `/api/health` | — |
 
-Never commit `.env` files, API keys, or private medical documents.
+1. Set the backend's `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET`, and `FRONTEND_URL`. Use the static site's origin, such as `https://caretrail-example.onrender.com`, without a page path. Generate a private secret once with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Keep this value stable. Render supplies `PORT`.
+2. Allow the API service's outbound IP ranges in Atlas and give its database user read/write access to the CareTrail database. Add optional AI keys only on the API service.
+3. On the static site, set `VITE_API_URL` to the API URL including `/api`, for example `https://caretrail-api-example.onrender.com/api`. Rebuild after changing it. Add a **Rewrite** from `/*` to `/index.html` so refreshing a React route works.
+4. Check `/api/health`. Startup requires MongoDB and the health endpoint returns 503 if its database check fails. Test sign-up, login, upload, refresh and deletion using synthetic data.
+
+### File storage and upgrades
+
+New uploads (up to 10 MB each) count toward MongoDB storage. The API saves the original with its prescription, excludes the bytes from JSON, and checks the owner's JWT at `GET /api/prescriptions/:id/file`. There is no public uploads directory. English OCR runs locally. When enabled, AI features send extracted text and chat context to the configured providers.
+
+**Upgrading an existing installation** — Back up the database and local files first. Stop the old server. On the machine with the original `backend/uploads` folder, use the updated backend dependencies and point `MONGO_URI` at the corresponding database. From `backend`, run `node scripts/migrateUploads.js`. It copies recognized originals into existing records, skips already migrated records and leaves local files intact. Verify owner access before securely retiring old copies. Missing files cannot be recovered from database paths alone. Unmigrated records still show their metadata.
+
+### Verification
+
+From `backend`, run `npm test`. To include the integration test, set `TEST_MONGO_PORT` to the port of a local MongoDB instance before running the tests. The test creates and removes its own temporary database on 127.0.0.1. AI tests use simulated provider replies. From `frontend`, run `npm run build`.
+
+Use synthetic records for public demos. Never commit credentials, private documents or environment files containing secrets. CareTrail is an educational project and has not been assessed for handling real patient data.
 
 ## 🚀 Future Improvements
 
 - Real-time medicine notifications
-- Secure cloud prescription storage
 - Improved PDF and handwritten prescription recognition
 - Doctor and patient role management
 - Automated testing and deployment

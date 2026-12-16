@@ -1,11 +1,15 @@
 import Tesseract from 'tesseract.js';
-import path from 'path';
+import english from '@tesseract.js-data/eng';
 
-export const extractTextFromImage = async (filePath) => {
-  // Keep PDFs accessible as documents. Tesseract.js only reads image inputs.
-  if (path.extname(filePath).toLowerCase() === '.pdf') return '';
+export const extractTextFromImage = async (buffer, fileType) => {
+  if (fileType === 'application/pdf') return '';
   try {
-    const result = await Tesseract.recognize(path.resolve(filePath), 'eng');
+    const result = await Tesseract.recognize(buffer, 'eng', {
+      langPath: english.langPath,
+      cacheMethod: 'none',
+      // Handle rejected recognition jobs below instead of throwing in the worker callback.
+      errorHandler: () => {},
+    });
     const text = result.data?.text?.trim();
     return text && text.length >= 5 ? text : '';
   } catch {
