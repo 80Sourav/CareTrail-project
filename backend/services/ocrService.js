@@ -1,11 +1,8 @@
 import Tesseract from 'tesseract.js';
-import path from 'path';
 
-export const extractTextFromImage = async (filePath) => {
-  // Keep PDFs accessible as documents. Tesseract.js only reads image inputs.
-  if (path.extname(filePath).toLowerCase() === '.pdf') return '';
+export const extractTextFromImage = async (bytes) => {
   try {
-    const result = await Tesseract.recognize(path.resolve(filePath), 'eng');
+    const result = await Tesseract.recognize(bytes, 'eng');
     const text = result.data?.text?.trim();
     return text && text.length >= 5 ? text : '';
   } catch {

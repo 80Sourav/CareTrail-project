@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { getPrescriptionById, deletePrescription } from '../services/prescriptionService';
+import { getOriginal, getPrescriptionById, deletePrescription } from '../services/prescriptionService';
 import { formatDate } from '../utils/formatDate';
 import PrescriptionChat from '../components/prescriptions/PrescriptionChat';
 import { useNotification } from '../context/NotificationContext';
@@ -9,6 +9,24 @@ import LoadingSpinner from '../components/common/LoadingSpinner';
 export default function PrescriptionDetails() {
   const { id } = useParams();
   const [record, setRecord] = useState(null);
+  const [original, setOriginal] = useState(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    let url;
+    getOriginal(id, controller.signal)
+      .then((blob) => {
+        if (controller.signal.aborted) return;
+        url = URL.createObjectURL(blob);
+        setOriginal({ id, url, type: blob.type });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setOriginal({ id, url: null });
+      });
+    return () => {
+      controller.abort();
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [id]);
   const [deleting, setDeleting] = useState(false);
   const navigate = useNavigate();
   const { addNotification } = useNotification();
@@ -53,11 +71,8 @@ export default function PrescriptionDetails() {
       </div>
     );
   const ai = p.aiSummary || {};
-  const base = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '');
-  const file =
-    p.filePath &&
-    (/^https?:\/\//i.test(p.filePath) ? p.filePath : base + '/' + p.filePath.replace(/^\//, ''));
-  const pdf = file && /\.pdf$/i.test(file);
+  const file = original?.id === id && original.url;
+  const pdf = (p.contentType || (file && original.type)) === 'application/pdf';
   const failed = p.status === 'failed';
   const canChat = p.extractedText || (!failed && ai.simpleSummary);
   return (
@@ -113,6 +128,7 @@ export default function PrescriptionDetails() {
           </ul>
         </section>
       )}
+      {original?.id === id && !file && <p>Original file unavailable.</p>}
       {file && (
         <section className="panel">
           <h2>Original prescription</h2>

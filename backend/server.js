@@ -2,10 +2,9 @@ import 'dotenv/config';
 
 import express from 'express';
 import cors from 'cors';
-import path from 'path';
-import { fileURLToPath } from 'url';
 
-import connectDB from './config/db.js';
+
+import connectDB, { ready, ping } from './config/db.js';
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
 
 import authRoutes from './routes/authRoutes.js';
@@ -21,24 +20,35 @@ if (!process.env.GEMINI_API_KEY && !process.env.GROQ_API_KEY) {
   console.warn('⚠️  AI API Keys missing (GEMINI_API_KEY / GROQ_API_KEY). AI features running in fallback mode.');
 }
 
-// Connect to MongoDB Atlas
-connectDB();
+const origin = process.env.FRONTEND_URL || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3000');
+if (!origin || new URL(origin).origin !== origin ||
+    (process.env.NODE_ENV === 'production' && !origin.startsWith('https://'))) {
+  throw new Error('Set FRONTEND_URL to the frontend origin without a trailing slash');
+}
+try {
+  await connectDB();
+} catch {
+  console.error('MongoDB connection failed. Check MONGO_URI and network access.');
+  process.exit(1);
+}
 
 const app = express();
-
-// Middleware
-app.use(cors());
+if (process.env.TRUST_PROXY_HOPS) {
+  if (!/^[1-9]\d*$/.test(process.env.TRUST_PROXY_HOPS)) throw new Error('Invalid proxy count');
+  app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS));
+}
+app.use(cors({ origin: [origin] }));
+app.use((req, res, next) => {
+  res.set('Cache-Control', 'private, no-store');
+  if (!ready()) return res.status(503).json({ status: 'unavailable' });
+  next();
+});
 app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-
-// Serve uploaded prescription files
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use(express.urlencoded({ extended: false }));
 
 // Health Check API
-app.get('/api/health', (req, res) => {
+app.get('/api/health', async (req, res) => {
+  if (!(await ping())) return res.status(503).json({ status: 'unavailable' });
   res.json({
     status: 'healthy',
     app: 'CareTrail API',
@@ -63,10 +73,10 @@ app.use(errorHandler);
 // Server startup
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
+export const server = app.listen(PORT, () => {
   console.log(
     `🚀 CareTrail Backend Server running in ${
       process.env.NODE_ENV || 'development'
-    } mode on port ${PORT}`
+    } mode on port ${server.address().port}`
   );
 });

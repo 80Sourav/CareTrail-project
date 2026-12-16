@@ -53,7 +53,7 @@ Prescription processing:
   - `src/App.jsx` — Application routing
   - `src/main.jsx` — Frontend entry point
 
-## ⚙️ Installation
+## ⚙️ Installation (Node.js 24)
 
 **1. Clone the repository**
 
@@ -66,7 +66,7 @@ cd CareTrail-project
 
 `cd backend`
 
-`npm install`
+`npm ci`
 
 Create a `.env` file inside `backend` and configure:
 
@@ -82,7 +82,7 @@ Run `node testGemini.js` from `backend` to check each configured provider with a
 
 Without a working provider, CareTrail still saves the file and any text read by OCR. The UI reports unavailable analysis and no medicine is added. PDF uploads are stored for viewing. Upload a clear image for OCR.
 
-Use a private, persistent `JWT_SECRET` to keep sessions valid across restarts. If you omit it, the server generates a temporary key at startup.
+Use a private, persistent `JWT_SECRET` to keep sessions valid across restarts. Production requires at least 32 characters. Only development can use a temporary key.
 
 Start the backend:
 
@@ -94,11 +94,11 @@ Open another terminal:
 
 `cd frontend`
 
-`npm install`
+`npm ci`
 
 Create `frontend/.env` with:
 
-`VITE_API_URL=http://localhost:5000/api`
+`VITE_API_URL=/api`
 
 Start the frontend:
 
@@ -106,21 +106,28 @@ Start the frontend:
 
 Open **http://localhost:3000** in your browser.
 
-## 🔐 Security & Development Status
+## Deploying a portfolio demo
 
-CareTrail is currently a development/portfolio project, not a production-ready medical platform.
+Use synthetic records. Review privacy, provider data handling and retention before handling real health data. Keep secrets in the backend environment. Never commit uploads or credentials.
 
-Before deploying publicly, remove the development authentication fallback and protect uploaded prescriptions from unauthorized access. PDF upload handling also requires additional OCR support.
+1. Configure MongoDB with a dedicated database user and allow access from the API host. The API exits if it cannot connect at startup. Set the health check to `/api/health` (503 during outages).
+2. For a Render web service use root `backend`, Node 24, build `npm ci` and start `npm start`. Set `NODE_ENV=production`, `MONGO_URI`, a persistent random `JWT_SECRET` (generate with `openssl rand -hex 32`) and `FRONTEND_URL` to the exact HTTPS frontend origin without a trailing slash. Let the host supply PORT. Set optional AI keys here only.
+3. For Vercel use root `frontend`, Node 24, build `npm run build` and output `dist`. Set `VITE_API_URL=https://your-api-host.example/api` before building. The default `/api` needs a same-origin proxy. The included rewrite supports direct visits to client routes. Confirm the final frontend origin matches the backend setting.
+4. Configure `TRUST_PROXY_HOPS` only after checking the proxy chain. For one trusted proxy that overwrites forwarded headers use `1`. An incorrect count can group clients together or trust unverified addresses. Login and registration share 20 requests per IP per 15 minutes. Each user gets 10 uploads and 30 chat requests per 15 minutes. Limits reset on restart and apply per process. Use a shared store before scaling out.
+5. Verify login, refresh a nested route, upload a sample, open it after restarting the API and delete it. Run `npm test` in backend for mocked AI tests. With disposable local MongoDB on port 27017, set `TEST_LOCAL_MONGO=1` for integration tests. They create and remove a unique test database.
 
-Never commit `.env` files, API keys, or private medical documents.
+### File storage and upgrades
+
+New images and PDFs (up to 10 MB) are embedded in their MongoDB record. Only the authenticated owner can retrieve the original. Monitor database storage and memory use. Deleting a prescription removes linked chat and medicine records before removing the document and its bytes. Backups have their own retention policy.
+
+For existing local uploads, back up the database and uploads, pause writes, then run `node migrateUploads.js` in the original backend directory with the matching MONGO_URI before moving hosts. The script copies missing originals and reports skipped IDs. Verify copies and securely retire the old disk files separately. Missing files and previously orphaned uploads cannot be recovered or matched automatically. Without migration, legacy files require the original uploads directory.
 
 ## 🚀 Future Improvements
 
 - Real-time medicine notifications
-- Secure cloud prescription storage
 - Improved PDF and handwritten prescription recognition
 - Doctor and patient role management
-- Automated testing and deployment
+- Automated deployment
 
 ## 👨‍💻 Developer
 

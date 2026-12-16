@@ -33,3 +33,8 @@ export const sendPrescriptionChatMessage = async (id, message) => {
   const response = await API.post(`/prescriptions/${id}/chat`, { message });
   return response.data.data;
 };
+
+export async function getOriginal(id, signal) {
+  const response = await API.get(`/prescriptions/${id}/file`, { responseType: 'blob', signal });
+  return response.data;
+}

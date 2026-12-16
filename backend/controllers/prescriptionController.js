@@ -5,46 +5,9 @@ import { simplifyMedicalText } from '../services/aiService.js';
 import { successResponse, errorResponse } from '../utils/apiResponse.js';
 import mongoose from 'mongoose';
 
-const isValidObjectId = (id) => mongoose.Types.ObjectId.isValid(id);
-
-// Demo fallback store for local testing
-let mockPrescriptions = [
-  {
-    _id: 'presc_101',
-    user: 'usr_demo',
-    title: 'General Health & Antibiotics Prescription',
-    doctorName: 'Dr. Robert Vance, M.D.',
-    hospitalName: 'City General Hospital',
-    datePrescribed: new Date().toISOString(),
-    filePath: 'uploads/sample-prescription.png',
-    extractedText: 'Rx:\n1. Amoxicillin 500mg\n2. Paracetamol 650mg',
-    aiSummary: {
-      simpleSummary: 'Prescription for bacterial infection and fever management.',
-      medicines: [
-        {
-          name: 'Amoxicillin',
-          dosage: '500mg',
-          frequency: '3 times daily',
-          timing: 'After meals',
-          duration: '7 days',
-          purpose: 'Antibiotic for bacterial infection',
-        },
-        {
-          name: 'Paracetamol',
-          dosage: '650mg',
-          frequency: 'Every 6 hours',
-          timing: 'With water',
-          duration: '5 days',
-          purpose: 'Fever and pain relief',
-        },
-      ],
-      precautions: ['Finish full course of antibiotics', 'Stay hydrated'],
-    },
-    status: 'processed',
-    aiProcessedAt: new Date(),
-    createdAt: new Date().toISOString(),
-  },
-];
+import { readFile, unlink } from 'node:fs/promises';
+import ChatHistory from '../models/ChatHistory.js';
+import { fileType } from '../middleware/uploadMiddleware.js';
 
 /**
  * Normalize and sanitize medicine objects before saving to MongoDB
@@ -77,14 +40,17 @@ export const uploadPrescription = async (req, res, next) => {
     }
 
     const { title, doctorName, hospitalName } = req.body;
-    const filePath = req.file.path.replace(/\\/g, '/');
-
-    const extractedText = await extractTextFromImage(filePath);
+    const original = req.file.buffer;
+    const contentType = fileType(original);
+    if (!contentType || contentType !== req.file.mimetype) {
+      return errorResponse(res, 400, 'Choose a valid image or PDF');
+    }
+    const extractedText = contentType === 'application/pdf' ? '' : await extractTextFromImage(original);
     const analysis = await simplifyMedicalText(extractedText);
     const aiResult = analysis || { medicines: [], precautions: [], simpleSummary: '' };
     const message = analysis ? 'Prescription analyzed and saved' : 'Prescription saved without AI analysis';
 
-    const userId = req.user ? req.user._id : 'usr_demo';
+    const userId = req.user._id;
 
     const defaultTitle = aiResult.doctorName && aiResult.doctorName !== 'Not specified'
       ? `Prescription from ${aiResult.doctorName}`
@@ -94,122 +60,91 @@ export const uploadPrescription = async (req, res, next) => {
       title: title?.trim() || defaultTitle,
       doctorName: doctorName && doctorName.trim() ? doctorName.trim() : (aiResult.doctorName || 'Not specified'),
       hospitalName: hospitalName && hospitalName.trim() ? hospitalName.trim() : (aiResult.hospitalName || 'Not specified'),
-      filePath,
+      original,
+      contentType,
       extractedText,
       aiSummary: aiResult,
       status: analysis ? 'processed' : 'failed',
       aiProcessedAt: analysis ? new Date() : null,
     };
 
-    if (isValidObjectId(userId)) {
+    const newPrescription = await Prescription.create(prescriptionData);
+
+    // Safe Medicine insertion (Insert medicines into MongoDB, handle errors gracefully)
+    if (aiResult.medicines && Array.isArray(aiResult.medicines) && aiResult.medicines.length > 0) {
+      const medicineDocs = aiResult.medicines.map((med) => normalizeMedicine(med, userId, newPrescription._id));
       try {
-        const newPrescription = await Prescription.create(prescriptionData);
-
-        // Safe Medicine insertion (Insert medicines into MongoDB, handle errors gracefully)
-        if (aiResult.medicines && Array.isArray(aiResult.medicines) && aiResult.medicines.length > 0) {
-          const medicineDocs = aiResult.medicines.map((med) => normalizeMedicine(med, userId, newPrescription._id));
-          try {
-            await Medicine.insertMany(medicineDocs);
-            console.log(`[Prescription Pipeline] Successfully saved ${medicineDocs.length} medicines to MongoDB`);
-          } catch (medErr) {
-            console.error('[Prescription Pipeline Warning] Failed to insert medicines into MongoDB:', medErr.message);
-          }
-        }
-
-        return successResponse(res, 201, message, newPrescription);
-      } catch (dbErr) {
-        return next(dbErr);
+        await Medicine.insertMany(medicineDocs);
+        console.log(`[Prescription Pipeline] Successfully saved ${medicineDocs.length} medicines to MongoDB`);
+      } catch (medErr) {
+        console.error('[Prescription Pipeline Warning] Failed to insert medicines into MongoDB:', medErr.name);
       }
     }
 
-    // Demo store fallback
-    const mockObj = {
-      _id: 'presc_' + Date.now(),
-      ...prescriptionData,
-      createdAt: new Date().toISOString(),
-    };
-    mockPrescriptions.unshift(mockObj);
-    return successResponse(res, 201, message, mockObj);
+    const data = newPrescription.toObject();
+    delete data.original;
+    return successResponse(res, 201, message, data);
   } catch (error) {
     next(error);
   }
 };
 
-// @desc    Get all prescriptions for authenticated user
-// @route   GET /api/prescriptions
-// @access  Private
-export const getPrescriptions = async (req, res, next) => {
-  try {
-    const userId = req.user ? req.user._id : 'usr_demo';
+export async function getPrescriptions(req, res) {
+  const records = await Prescription.find({ user: req.user._id }).sort({ createdAt: -1 });
+  return successResponse(res, 200, 'Prescriptions list retrieved', records);
+}
 
-    if (isValidObjectId(userId)) {
-      const prescriptions = await Prescription.find({ user: userId }).sort({ createdAt: -1 });
-      return successResponse(res, 200, 'Prescriptions list retrieved', prescriptions);
+function owned(req, fields = '') {
+  if (!mongoose.isObjectIdOrHexString(req.params.id)) return null;
+  return Prescription.findOne({ _id: req.params.id, user: req.user._id }).select(fields);
+}
+
+export async function getPrescriptionById(req, res) {
+  const record = await owned(req);
+  if (!record) return errorResponse(res, 404, 'Prescription not found');
+  return successResponse(res, 200, 'Prescription details retrieved', record);
+}
+
+// Only the original Multer filename format is eligible for local access.
+function legacyFile(path) {
+  if (!/^uploads\/prescription-\d+\.(?:png|jpe?g|webp|pdf)$/i.test(path)) return null;
+  return new URL('../../' + path, import.meta.url);
+}
+
+export async function getOriginal(req, res) {
+  const record = await owned(req, '+original +filePath');
+  if (!record) return errorResponse(res, 404, 'Prescription not found');
+  let bytes = record.original;
+  const legacy = legacyFile(record.filePath);
+  if (!bytes && legacy) {
+    try {
+      bytes = await readFile(legacy);
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
     }
-
-    return successResponse(res, 200, 'Prescriptions list retrieved (Demo Mode)', mockPrescriptions);
-  } catch (error) {
-    next(error);
   }
-};
+  const type = bytes && fileType(bytes);
+  if (!type) return errorResponse(res, 404, 'Original unavailable');
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('Content-Security-Policy', "default-src 'none'; sandbox");
+  return res.type(type).send(bytes);
+}
 
-// @desc    Get single prescription by ID
-// @route   GET /api/prescriptions/:id
-// @access  Private
-export const getPrescriptionById = async (req, res, next) => {
-  try {
-    const { id } = req.params;
-
-    if (isValidObjectId(id)) {
-      const prescription = await Prescription.findById(id);
-
-      if (prescription) {
-        // Ownership verification
-        if (req.user && prescription.user.toString() !== req.user._id.toString()) {
-          return errorResponse(res, 403, 'Forbidden: You do not have permission to view this prescription');
-        }
-
-        return successResponse(res, 200, 'Prescription details retrieved', prescription);
-      }
+export async function deletePrescription(req, res) {
+  const record = await owned(req, '+filePath');
+  if (!record) return errorResponse(res, 404, 'Prescription not found');
+  const legacy = legacyFile(record.filePath);
+  if (legacy) {
+    try {
+      await unlink(legacy);
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
     }
-
-    const found = mockPrescriptions.find((p) => p._id === id);
-    if (found) {
-      return successResponse(res, 200, 'Prescription details retrieved (Demo Mode)', found);
-    }
-
-    return errorResponse(res, 404, 'Prescription not found');
-  } catch (error) {
-    next(error);
   }
-};
-
-// @desc    Delete prescription
-// @route   DELETE /api/prescriptions/:id
-// @access  Private
-export const deletePrescription = async (req, res, next) => {
-  try {
-    const { id } = req.params;
-
-    if (isValidObjectId(id)) {
-      const prescription = await Prescription.findById(id);
-
-      if (prescription) {
-        // Ownership verification
-        if (req.user && prescription.user.toString() !== req.user._id.toString()) {
-          return errorResponse(res, 403, 'Forbidden: You do not have permission to delete this prescription');
-        }
-
-        await prescription.deleteOne();
-        await Medicine.deleteMany({ prescription: id });
-
-        return successResponse(res, 200, 'Prescription deleted successfully');
-      }
-    }
-
-    mockPrescriptions = mockPrescriptions.filter((p) => p._id !== id);
-    return successResponse(res, 200, 'Prescription deleted');
-  } catch (error) {
-    next(error);
-  }
-};
+  // Keep the parent until dependent cleanup succeeds so deletion can be retried.
+  const filter = { user: req.user._id, prescription: record._id };
+  await ChatHistory.deleteMany(filter);
+  await Medicine.deleteMany(filter);
+  await record.deleteOne();
+  return successResponse(res, 200, 'Prescription deleted successfully');
+}

@@ -1,12 +1,19 @@
 import mongoose from 'mongoose';
-const connectDB = async () => {
-  try {
-    const conn = await mongoose.connect(process.env.MONGO_URI );
-    console.log(`MongoDB Connected: ${conn.connection.host}`);
-  } catch (error) {
-    console.error(`MongoDB Connection Error: ${error.message}`);
-    console.warn('Running with database fallback mode (In-memory / Graceful degradation for local testing)');
-  }
-};
 
-export default connectDB;
+export default async function connectDB() {
+  if (!process.env.MONGO_URI) throw new Error('MONGO_URI is required');
+  await mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 5000 });
+}
+
+export function ready() {
+  return mongoose.connection.readyState === 1;
+}
+
+export async function ping() {
+  try {
+    await mongoose.connection.db.admin().ping({ timeoutMS: 2000 });
+    return true;
+  } catch {
+    return false;
+  }
+}

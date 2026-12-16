@@ -15,7 +15,7 @@ const isValidObjectId = (id) => mongoose.Types.ObjectId.isValid(id);
 export const getChatHistory = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const userId = req.user ? req.user._id : 'usr_demo';
+    const userId = req.user._id;
 
     if (isValidObjectId(id)) {
       const prescription = await Prescription.findById(id);
@@ -32,8 +32,7 @@ export const getChatHistory = async (req, res, next) => {
       return successResponse(res, 200, 'Chat history retrieved', chatDoc ? chatDoc.messages : []);
     }
 
-    // Demo Mode fallback for non-Mongo IDs
-    return successResponse(res, 200, 'Chat history retrieved (Demo)', []);
+    return errorResponse(res, 404, 'Prescription not found');
   } catch (error) {
     next(error);
   }
@@ -46,7 +45,7 @@ export const sendChatMessage = async (req, res, next) => {
   try {
     const { id } = req.params;
     const { message } = req.body;
-    const userId = req.user ? req.user._id : 'usr_demo';
+    const userId = req.user._id;
 
     if (typeof message !== 'string' || !message.trim()) {
       return errorResponse(res, 400, 'Message text is required');

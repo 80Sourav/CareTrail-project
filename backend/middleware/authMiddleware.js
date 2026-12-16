@@ -1,30 +1,18 @@
 import { verifyToken } from '../utils/generateToken.js';
 import User from '../models/User.js';
+import { errorResponse } from '../utils/apiResponse.js';
 
-export const protect = async (req, res, next) => {
-  let token;
-
-  if (
-    req.headers.authorization &&
-    req.headers.authorization.startsWith('Bearer')
-  ) {
-    try {
-      token = req.headers.authorization.split(' ')[1];
-      const decoded = verifyToken(token);
-
-      req.user = await User.findById(decoded.id).select('-password');
-      if (!req.user) {
-        return res.status(401).json({ success: false, message: 'User not found or unauthenticated' });
-      }
-
-      next();
-    } catch (error) {
-      console.error('JWT Authorization Error:', error.message);
-      return res.status(401).json({ success: false, message: 'Not authorized, token failed' });
-    }
+export async function protect(req, res, next) {
+  const token = req.headers.authorization?.match(/^Bearer (\S+)$/i)?.[1];
+  if (!token) return errorResponse(res, 401, 'Sign in required');
+  let decoded;
+  try {
+    decoded = verifyToken(token);
+  } catch {
+    return errorResponse(res, 401, 'Invalid or expired session');
   }
-
-  if (!token) {
-    return res.status(401).json({ success: false, message: 'Not authorized, no token provided' });
-  }
-};
+  if (!/^[a-f\d]{24}$/i.test(decoded.id)) return errorResponse(res, 401, 'Invalid session');
+  req.user = await User.findById(decoded.id).select('-password');
+  if (!req.user) return errorResponse(res, 401, 'Invalid session');
+  next();
+}

@@ -4,45 +4,12 @@ import mongoose from 'mongoose';
 
 const isValidObjectId = (id) => mongoose.Types.ObjectId.isValid(id);
 
-let mockMedicines = [
-  {
-    _id: 'med_1',
-    user: 'usr_demo',
-    name: 'Amoxicillin',
-    dosage: '500mg',
-    frequency: '3 times daily',
-    timing: 'After meals',
-    duration: '7 days',
-    purpose: 'Antibiotic for bacterial infection',
-    refillStock: 21,
-    isActive: true,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    _id: 'med_2',
-    user: 'usr_demo',
-    name: 'Paracetamol',
-    dosage: '650mg',
-    frequency: 'Every 6 hours',
-    timing: 'With water',
-    duration: '5 days',
-    purpose: 'Fever and pain relief',
-    refillStock: 10,
-    isActive: true,
-    createdAt: new Date().toISOString(),
-  },
-];
-
 export const getMedicines = async (req, res, next) => {
   try {
-    const userId = req.user ? req.user._id : 'usr_demo';
+    const userId = req.user._id;
 
-    if (isValidObjectId(userId)) {
-      const medicines = await Medicine.find({ user: userId }).sort({ createdAt: -1 });
-      return successResponse(res, 200, 'Medicines list retrieved', medicines);
-    }
-
-    return successResponse(res, 200, 'Medicines list retrieved (Demo Mode)', mockMedicines);
+    const medicines = await Medicine.find({ user: userId }).sort({ createdAt: -1 });
+    return successResponse(res, 200, 'Medicines list retrieved', medicines);
   } catch (error) {
     next(error);
   }
@@ -51,7 +18,7 @@ export const getMedicines = async (req, res, next) => {
 export const createMedicine = async (req, res, next) => {
   try {
     const { name, dosage, frequency, timing, duration, purpose, refillStock } = req.body;
-    const userId = req.user ? req.user._id : 'usr_demo';
+    const userId = req.user._id;
 
     if (!name || !name.trim()) {
       return errorResponse(res, 400, 'Medicine name is required');
@@ -69,18 +36,8 @@ export const createMedicine = async (req, res, next) => {
       isActive: true,
     };
 
-    if (isValidObjectId(userId)) {
-      const medicine = await Medicine.create(medicineData);
-      return successResponse(res, 201, 'Medicine added successfully', medicine);
-    }
-
-    const mockObj = {
-      _id: 'med_' + Date.now(),
-      ...medicineData,
-      createdAt: new Date().toISOString(),
-    };
-    mockMedicines.unshift(mockObj);
-    return successResponse(res, 201, 'Medicine added (Demo Mode)', mockObj);
+    const medicine = await Medicine.create(medicineData);
+    return successResponse(res, 201, 'Medicine added successfully', medicine);
   } catch (error) {
     next(error);
   }
@@ -98,16 +55,12 @@ export const updateMedicine = async (req, res, next) => {
           return errorResponse(res, 403, 'Forbidden: You do not have permission to update this medicine');
         }
 
-        Object.assign(medicine, req.body);
+        for (const key of ['name', 'dosage', 'frequency', 'timing', 'duration', 'purpose', 'refillStock', 'isActive']) {
+          if (req.body[key] !== undefined) medicine[key] = req.body[key];
+        }
         const updated = await medicine.save();
         return successResponse(res, 200, 'Medicine updated successfully', updated);
       }
-    }
-
-    const index = mockMedicines.findIndex((m) => m._id === id);
-    if (index !== -1) {
-      mockMedicines[index] = { ...mockMedicines[index], ...req.body };
-      return successResponse(res, 200, 'Medicine updated (Demo Mode)', mockMedicines[index]);
     }
 
     return errorResponse(res, 404, 'Medicine not found');
@@ -133,8 +86,7 @@ export const deleteMedicine = async (req, res, next) => {
       }
     }
 
-    mockMedicines = mockMedicines.filter((m) => m._id !== id);
-    return successResponse(res, 200, 'Medicine deleted');
+    return errorResponse(res, 404, 'Medicine not found');
   } catch (error) {
     next(error);
   }

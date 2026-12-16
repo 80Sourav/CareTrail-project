@@ -4,39 +4,12 @@ import mongoose from 'mongoose';
 
 const isValidObjectId = (id) => mongoose.Types.ObjectId.isValid(id);
 
-let mockAppointments = [
-  {
-    _id: 'app_1',
-    user: 'usr_demo',
-    doctorName: 'Dr. Sarah Jenkins',
-    specialization: 'Cardiologist',
-    hospitalLocation: 'St. Jude Heart Institute, Room 302',
-    appointmentDate: new Date(Date.now() + 86400000 * 2).toISOString(),
-    notes: 'Routine ECG checkup and blood pressure review',
-    status: 'scheduled',
-  },
-  {
-    _id: 'app_2',
-    user: 'usr_demo',
-    doctorName: 'Dr. Robert Vance',
-    specialization: 'Internal Medicine',
-    hospitalLocation: 'City General Hospital',
-    appointmentDate: new Date(Date.now() + 86400000 * 7).toISOString(),
-    notes: 'Follow-up on antibiotic prescription course',
-    status: 'scheduled',
-  },
-];
-
 export const getAppointments = async (req, res, next) => {
   try {
-    const userId = req.user ? req.user._id : 'usr_demo';
+    const userId = req.user._id;
 
-    if (isValidObjectId(userId)) {
-      const appointments = await Appointment.find({ user: userId }).sort({ appointmentDate: 1 });
-      return successResponse(res, 200, 'Appointments list retrieved', appointments);
-    }
-
-    return successResponse(res, 200, 'Appointments list retrieved (Demo Mode)', mockAppointments);
+    const appointments = await Appointment.find({ user: userId }).sort({ appointmentDate: 1 });
+    return successResponse(res, 200, 'Appointments list retrieved', appointments);
   } catch (error) {
     next(error);
   }
@@ -45,7 +18,7 @@ export const getAppointments = async (req, res, next) => {
 export const createAppointment = async (req, res, next) => {
   try {
     const { doctorName, specialization, hospitalLocation, appointmentDate, notes } = req.body;
-    const userId = req.user ? req.user._id : 'usr_demo';
+    const userId = req.user._id;
 
     if (!doctorName || !appointmentDate) {
       return errorResponse(res, 400, 'Doctor name and appointment date are required');
@@ -61,18 +34,8 @@ export const createAppointment = async (req, res, next) => {
       status: 'scheduled',
     };
 
-    if (isValidObjectId(userId)) {
-      const appt = await Appointment.create(apptData);
-      return successResponse(res, 201, 'Appointment scheduled successfully', appt);
-    }
-
-    const mockObj = {
-      _id: 'app_' + Date.now(),
-      ...apptData,
-      createdAt: new Date().toISOString(),
-    };
-    mockAppointments.push(mockObj);
-    return successResponse(res, 201, 'Appointment scheduled (Demo Mode)', mockObj);
+    const appt = await Appointment.create(apptData);
+    return successResponse(res, 201, 'Appointment scheduled successfully', appt);
   } catch (error) {
     next(error);
   }
@@ -90,16 +53,12 @@ export const updateAppointment = async (req, res, next) => {
           return errorResponse(res, 403, 'Forbidden: You do not have permission to update this appointment');
         }
 
-        Object.assign(appt, req.body);
+        for (const key of ['doctorName', 'specialization', 'hospitalLocation', 'appointmentDate', 'notes', 'status']) {
+          if (req.body[key] !== undefined) appt[key] = req.body[key];
+        }
         const updated = await appt.save();
         return successResponse(res, 200, 'Appointment updated successfully', updated);
       }
-    }
-
-    const index = mockAppointments.findIndex((a) => a._id === id);
-    if (index !== -1) {
-      mockAppointments[index] = { ...mockAppointments[index], ...req.body };
-      return successResponse(res, 200, 'Appointment updated (Demo Mode)', mockAppointments[index]);
     }
 
     return errorResponse(res, 404, 'Appointment not found');
@@ -125,8 +84,7 @@ export const deleteAppointment = async (req, res, next) => {
       }
     }
 
-    mockAppointments = mockAppointments.filter((a) => a._id !== id);
-    return successResponse(res, 200, 'Appointment deleted');
+    return errorResponse(res, 404, 'Appointment not found');
   } catch (error) {
     next(error);
   }

@@ -1,6 +1,10 @@
 import { randomBytes } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 
+if (process.env.NODE_ENV === 'production' && !(process.env.JWT_SECRET?.trim().length >= 32)) {
+  throw new Error('Set JWT_SECRET to at least 32 random characters');
+}
+
 const jwtSecret = process.env.JWT_SECRET || randomBytes(32);
 
 if (!process.env.JWT_SECRET) {

@@ -24,10 +24,9 @@ const prescriptionSchema = new mongoose.Schema(
       type: Date,
       default: Date.now,
     },
-    filePath: {
-      type: String,
-      required: true,
-    },
+    filePath: { type: String, select: false }, // Legacy disk uploads only
+    original: { type: Buffer, select: false },
+    contentType: String,
     extractedText: {
       type: String,
       default: '',
