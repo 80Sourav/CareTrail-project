@@ -1,0 +1,50 @@
+# This Blueprint lives on deploy/render. Both services deploy the application from main.
+# Set MONGO_URI privately in the API service's Environment tab in Render.
+# Add GEMINI_API_KEY or GROQ_API_KEY there to enable AI features.
+services:
+  - type: web
+    name: caretrail-api
+    runtime: node
+    branch: main
+    rootDir: backend
+    region: singapore
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "24.24.0"
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        fromService:
+          type: web
+          name: caretrail
+          envVarKey: RENDER_EXTERNAL_URL
+
+  - type: web
+    name: caretrail
+    runtime: static
+    branch: main
+    rootDir: frontend
+    buildCommand: npm ci --include=dev && VITE_API_URL="${API_ORIGIN:?Missing API origin}/api" npm run build
+    staticPublishPath: ./dist
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "24.24.0"
+      - key: SKIP_INSTALL_DEPS
+        value: "true"
+      - key: API_ORIGIN
+        fromService:
+          type: web
+          name: caretrail-api
+          envVarKey: RENDER_EXTERNAL_URL
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
