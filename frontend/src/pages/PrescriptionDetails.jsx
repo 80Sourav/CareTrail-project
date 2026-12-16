@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { getPrescriptionById, deletePrescription } from '../services/prescriptionService';
 import { formatDate } from '../utils/formatDate';
+import OriginalPrescription from '../components/prescriptions/OriginalPrescription';
 import PrescriptionChat from '../components/prescriptions/PrescriptionChat';
 import { useNotification } from '../context/NotificationContext';
 import LoadingSpinner from '../components/common/LoadingSpinner';
@@ -53,11 +54,7 @@ export default function PrescriptionDetails() {
       </div>
     );
   const ai = p.aiSummary || {};
-  const base = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '');
-  const file =
-    p.filePath &&
-    (/^https?:\/\//i.test(p.filePath) ? p.filePath : base + '/' + p.filePath.replace(/^\//, ''));
-  const pdf = file && /\.pdf$/i.test(file);
+  const pdf = p.fileType === 'application/pdf';
   const failed = p.status === 'failed';
   const canChat = p.extractedText || (!failed && ai.simpleSummary);
   return (
@@ -113,15 +110,7 @@ export default function PrescriptionDetails() {
           </ul>
         </section>
       )}
-      {file && (
-        <section className="panel">
-          <h2>Original prescription</h2>
-          <a className="jump" href={file} target="_blank" rel="noreferrer">
-            Open original file →
-          </a>
-          {!pdf && <img className="max-h-80 object-contain" src={file} alt="Uploaded prescription" />}
-        </section>
-      )}
+      <OriginalPrescription key={id} id={id} fileType={p.fileType} />
       {p.extractedText && (
         <details open={failed} className="panel">
           <summary>Extracted text</summary>

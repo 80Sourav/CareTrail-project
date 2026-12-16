@@ -3,6 +3,7 @@ import {
   uploadPrescription,
   getPrescriptions,
   getPrescriptionById,
+  getPrescriptionFile,
   deletePrescription,
 } from '../controllers/prescriptionController.js';
 import { protect } from '../middleware/authMiddleware.js';
@@ -21,6 +22,8 @@ router
 router
   .route('/upload')
   .post(protect, upload.single('prescription'), uploadPrescription);
+
+router.get('/:id/file', protect, getPrescriptionFile);
 
 router
   .route('/:id')
