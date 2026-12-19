@@ -4,6 +4,10 @@
 
 The application integrates **OCR and Generative AI** to extract information from uploaded prescriptions and provide easy-to-understand medical summaries.
 
+## 🌐 Live Demo
+
+- **Frontend / App:** [CareTrail - Prescription & Healthcare Assistant](https://caretrail-c1to.onrender.com/)
+
 ## ✨ Features
 
 - 🔐 **User Authentication** — Secure registration and login using JWT and bcrypt.
