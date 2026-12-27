@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import SubmitButton from '../components/common/SubmitButton';
 import { Link, useNavigate } from 'react-router-dom';
 import { useNotification } from '../context/NotificationContext';
 import { uploadPrescription } from '../services/prescriptionService';
@@ -52,9 +53,7 @@ export default function UploadPrescription() {
           Doctor’s name (optional)
           <input name="doctorName" disabled={busy} />
         </label>
-        <button className="primary" type="submit" disabled={busy || !file}>
-          {busy ? 'Processing…' : 'Upload prescription'}
-        </button>
+        <SubmitButton busy={busy} pending="Processing…" disabled={!file}>Upload prescription</SubmitButton>
       </form>
     </div>
   );

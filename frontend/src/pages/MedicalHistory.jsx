@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import SubmitButton from '../components/common/SubmitButton';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import { useNotification } from '../context/NotificationContext';
 import * as medicalHistoryService from '../services/medicalHistoryService';
@@ -319,9 +320,7 @@ const MedicalHistory = () => {
 
         {/* Action Button */}
         <div className="flex justify-end">
-          <button type="submit" disabled={saving} className="primary">
-            <span>{saving ? 'Saving Medical History...' : 'Save Medical History'}</span>
-          </button>
+          <SubmitButton busy={saving} pending="Saving…">Save Medical History</SubmitButton>
         </div>
       </form>
     </div>

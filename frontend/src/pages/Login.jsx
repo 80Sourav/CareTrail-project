@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import SubmitButton from '../components/common/SubmitButton';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../hooks/useAuth';
@@ -59,9 +60,7 @@ const Login = () => {
               onChange={(e) => setPassword(e.target.value)}
             />
           </label>
-          <button className="primary" type="submit" disabled={loading}>
-            {loading ? 'Please wait…' : 'Sign in'}
-          </button>
+          <SubmitButton busy={loading} pending="Signing in…">Sign in</SubmitButton>
         </form>
         <Link className="jump" to="/register">
           Create an account →

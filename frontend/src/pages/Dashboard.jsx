@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import LoadingSpinner from '../components/common/LoadingSpinner';
+import RecordSkeleton from '../components/common/RecordSkeleton';
 import TodayMedicinesWidget from '../components/dashboard/TodayMedicinesWidget';
 import UpcomingAppointmentsWidget from '../components/dashboard/UpcomingAppointmentsWidget';
 import PrescriptionCard from '../components/prescriptions/PrescriptionCard';
@@ -55,7 +55,6 @@ function Schedule({ reminders, appointments, now }) {
 
 export default function Dashboard() {
   const [records, setRecords] = useState(null);
-  const [all, setAll] = useState(false);
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     let active = true;
@@ -70,12 +69,6 @@ export default function Dashboard() {
       clearInterval(timer);
     };
   }, []);
-  if (!records) return <LoadingSpinner message="Loading your health records…" />;
-  const [prescriptions, medicines, appointments, reminders] = records;
-  const visits = appointments
-    ?.filter((a) => a.status === 'scheduled')
-    .sort((a, b) => new Date(a.appointmentDate) - new Date(b.appointmentDate));
-  const next = visits?.find((a) => new Date(a.appointmentDate) >= now);
   return (
     <>
       <div className="intro">
@@ -92,40 +85,59 @@ export default function Dashboard() {
         </Link>
         <div className="photo" role="img" aria-label="Stethoscope beside a clinician’s laptop" />
       </div>
-      <div className="layout">
-        <div>
-          <section className="panel files">
-            <div className="bar">
-              <h2>Prescriptions</h2>
-              {prescriptions?.length > 3 && (
-                <button className="jump" onClick={() => setAll(!all)} aria-expanded={all}>
-                  {all ? 'Show less' : 'View all'} <span>{all ? '↑' : '→'}</span>
-                </button>
-              )}
-            </div>
-            {!prescriptions ? (
-              <p className="empty">Couldn’t load prescriptions.</p>
-            ) : prescriptions.length ? (
-              prescriptions
-                .slice(0, all ? undefined : 3)
-                .map((p, i) => <PrescriptionCard key={p._id} prescription={p} index={i} />)
-            ) : (
-              <Link to="/upload" className="empty">
-                Upload your first prescription →
-              </Link>
-            )}
-          </section>
-          <TodayMedicinesWidget medicines={medicines?.filter((m) => m.isActive)} />
+      {records ? (
+        <DashboardPanels records={records} now={now} />
+      ) : (
+        <div className="layout">
+          <RecordSkeleton message="Loading your health records…" />
+          <RecordSkeleton />
         </div>
-        <div>
-          {visits && reminders ? (
-            <Schedule reminders={reminders} appointments={visits} now={now} />
-          ) : (
-            <p className="empty">Couldn’t load today’s schedule.</p>
-          )}
-          <UpcomingAppointmentsWidget next={next} unavailable={!visits} />
-        </div>
-      </div>
+      )}
     </>
+  );
+}
+
+function DashboardPanels({ records, now }) {
+  const [all, setAll] = useState(false);
+  const [prescriptions, medicines, appointments, reminders] = records;
+  const visits = appointments
+    ?.filter((a) => a.status === 'scheduled')
+    .sort((a, b) => new Date(a.appointmentDate) - new Date(b.appointmentDate));
+  const next = visits?.find((a) => new Date(a.appointmentDate) >= now);
+  return (
+    <div className="layout">
+      <div>
+        <section className="panel files">
+          <div className="bar">
+            <h2>Prescriptions</h2>
+            {prescriptions?.length > 3 && (
+              <button className="jump" onClick={() => setAll(!all)} aria-expanded={all}>
+                {all ? 'Show less' : 'View all'} <span>{all ? '↑' : '→'}</span>
+              </button>
+            )}
+          </div>
+          {!prescriptions ? (
+            <p className="empty">Couldn’t load prescriptions.</p>
+          ) : prescriptions.length ? (
+            prescriptions
+              .slice(0, all ? undefined : 3)
+              .map((p, i) => <PrescriptionCard key={p._id} prescription={p} index={i} />)
+          ) : (
+            <Link to="/upload" className="empty">
+              Upload your first prescription →
+            </Link>
+          )}
+        </section>
+        <TodayMedicinesWidget medicines={medicines?.filter((m) => m.isActive)} />
+      </div>
+      <div>
+        {visits && reminders ? (
+          <Schedule reminders={reminders} appointments={visits} now={now} />
+        ) : (
+          <p className="empty">Couldn’t load today’s schedule.</p>
+        )}
+        <UpcomingAppointmentsWidget next={next} unavailable={!visits} />
+      </div>
+    </div>
   );
 }

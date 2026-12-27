@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import AppointmentCard from '../components/appointments/AppointmentCard';
 import AppointmentFormModal from '../components/appointments/AppointmentFormModal';
-import LoadingSpinner from '../components/common/LoadingSpinner';
+import RecordSkeleton from '../components/common/RecordSkeleton';
 import { useNotification } from '../context/NotificationContext';
 import * as appointmentService from '../services/appointmentService';
 
@@ -75,7 +75,7 @@ const Appointments = () => {
       </div>
 
       {loading ? (
-        <LoadingSpinner size="large" message="Loading appointment schedule..." />
+        <RecordSkeleton message="Loading appointment schedule..." />
       ) : appointments.length === 0 ? (
         <div className="p-12 text-left med-card bg-white rounded-2xl border border-slate-200 text-slate-500 text-sm">
           No appointments scheduled.
