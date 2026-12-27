@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { Search } from 'lucide-react';
 import MedicineCard from '../components/medicines/MedicineCard';
 import MedicineFormModal from '../components/medicines/MedicineFormModal';
-import LoadingSpinner from '../components/common/LoadingSpinner';
+import RecordSkeleton from '../components/common/RecordSkeleton';
 import { useNotification } from '../context/NotificationContext';
 import * as medicineService from '../services/medicineService';
 
@@ -77,20 +78,19 @@ const Medicines = () => {
         </button>
       </div>
 
-      {/* Search Input */}
-      <div className="relative max-w-md">
+      <div className="medicine-search">
+        <Search size={17} aria-hidden="true" />
         <input
-          type="text"
+          type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           aria-label="Search by medicine name"
           placeholder="Search by medicine name"
-          className="w-full pl-4 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:border-[var(--accent)]"
         />
       </div>
 
       {loading ? (
-        <LoadingSpinner size="large" message="Loading medicine inventory..." />
+        <RecordSkeleton message="Loading medicine inventory..." />
       ) : filteredMedicines.length === 0 ? (
         <div className="p-12 text-left med-card bg-white rounded-2xl border border-slate-200 text-slate-500 text-sm">
           No matching medicines. Try a different name or add a medicine.

@@ -134,6 +134,7 @@ nav,
   border-radius: 50%;
 }
 nav {
+  position: relative;
   gap: clamp(20px, 2.5vw, 38px);
   align-self: stretch;
 }
@@ -154,14 +155,13 @@ nav a.active,
 nav a.active {
   font-weight: 650;
 }
-nav a.active:after {
-  content: '';
+nav .nav-line {
   height: 3px;
   background: var(--accent);
   bottom: 0;
   position: absolute;
   left: 0;
-  right: 0;
+  pointer-events: none;
 }
 nav .mobileupload,
 .menu,
@@ -694,7 +694,7 @@ main .med-card button.primary {
     font-size: 15px;
     padding: 13px 0;
   }
-  nav a.active:after {
+  nav .nav-line {
     display: none;
   }
   nav a.active {
@@ -912,4 +912,169 @@ main .med-card button.primary {
   .medrow span:first-of-type {
     display: none;
   }
+}
+
+/* Feedback stays inside the existing controls. */
+.medicine-search {
+  position: relative;
+  max-width: 28rem;
+}
+.medicine-search svg {
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.medicine-search input {
+  width: min(100%, 17rem);
+  padding: 10px 12px 10px 40px;
+}
+.medicine-search input::placeholder {
+  color: var(--muted);
+}
+.medicine-search input:focus,
+.medicine-search input:not(:placeholder-shown) {
+  width: 100%;
+}
+.reminder-switch {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 40px;
+}
+.reminder-switch span {
+  background: var(--muted);
+  width: 38px;
+  padding: 3px;
+  border-radius: 20px;
+}
+.reminder-switch span::before {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: white;
+  border-radius: inherit;
+}
+.reminder-switch[aria-checked='true'] span {
+  background: var(--accent);
+}
+.reminder-switch[aria-checked='true'] span::before {
+  transform: translateX(16px);
+}
+.reminder-switch[aria-busy='true'] {
+  opacity: 0.65;
+  cursor: progress;
+}
+.submit-action {
+  position: relative;
+  overflow: hidden;
+}
+.submit-action[aria-busy='true'] {
+  opacity: 1;
+  cursor: progress;
+}
+.submit-action[aria-busy='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--tint);
+}
+.layout > .skeleton {
+  display: block;
+  padding: 0;
+  border: none;
+  border-top: 1px solid var(--ink);
+}
+.skeleton-title,
+.skeleton-text,
+.skeleton-action {
+  height: 13px;
+  width: min(52%, 175px);
+  border-radius: 3px;
+  background: var(--edge);
+}
+.skeleton-text {
+  height: 10px;
+  width: min(85%, 280px);
+  margin-top: 12px;
+}
+.skeleton-action {
+  width: 15%;
+  max-width: 95px;
+}
+
+@media (max-width: 650px) {
+  main .skeleton .record {
+    min-height: 146px;
+  }
+  .layout .skeleton .record {
+    min-height: 0;
+  }
+  .layout .skeleton + .skeleton {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-line {
+    transition: transform 260ms cubic-bezier(.22, 1, .36, 1), width 220ms ease;
+  }
+  .menu span {
+    transition: transform 180ms ease;
+  }
+  .menu[aria-expanded='true'] span {
+    transform: rotate(45deg);
+  }
+  .medicine-search input {
+    transition: width 220ms ease-out;
+  }
+  .reminder-switch span {
+    transition: background-color 180ms;
+  }
+  .reminder-switch span::before {
+    transition: transform 240ms cubic-bezier(.25, 1.45, .55, 1), width 130ms;
+  }
+  .reminder-switch:active span::before {
+    width: 21px;
+  }
+  .reminder-switch[aria-checked='true']:active span::before {
+    transform: translateX(11px);
+  }
+  .submit-action[aria-busy='true']::after {
+    width: 42%;
+    animation: processing 1.1s ease-in-out infinite;
+  }
+  .skeleton .record {
+    animation: breathe 1s ease-in-out infinite alternate;
+  }
+  .recordlist:not(.skeleton),
+  .layout > div:not(.skeleton),
+  main [role='dialog'] > div,
+  .notice {
+    animation: reveal 180ms ease-out;
+  }
+  @media (max-width: 1020px) {
+    nav.expanded {
+      transform-origin: calc(100% - var(--gutter) - 80px) top;
+      animation: unfold 190ms ease-out;
+    }
+  }
+}
+@keyframes unfold {
+  from { opacity: 0; transform: scale(.94, .86); }
+}
+@keyframes processing {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(240%); }
+}
+@keyframes breathe {
+  from { opacity: .45; }
+  to { opacity: .95; }
+}
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(4px); }
 }

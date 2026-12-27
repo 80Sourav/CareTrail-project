@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import { useAuth } from '../../hooks/useAuth';
@@ -6,6 +6,7 @@ import { useAuth } from '../../hooks/useAuth';
 export default function Navbar() {
   const { user } = useAuth();
   const { pathname } = useLocation();
+  const menu = useRef(null);
   const [open, setOpen] = useState(false);
   useEffect(() => {
     setOpen(false);
@@ -16,7 +17,10 @@ export default function Navbar() {
     <header
       className="mast"
       onKeyDown={(e) => {
-        if (e.key === 'Escape') setOpen(false);
+        if (open && e.key === 'Escape') {
+          setOpen(false);
+          menu.current?.focus();
+        }
       }}
     >
       <div className="mastin">
@@ -32,12 +36,13 @@ export default function Navbar() {
         {show ? (
           <>
             <button
+              ref={menu}
               className="menu"
               aria-expanded={open}
               aria-controls="pages"
               onClick={() => setOpen(!open)}
             >
-              {open ? 'Close' : 'Menu'} <span>{open ? '−' : '+'}</span>
+              {open ? 'Close' : 'Menu'} <span aria-hidden="true">+</span>
             </button>
             <Sidebar open={open} close={() => setOpen(false)} />
             <Link to="/profile" className="identity" aria-label="Open profile" onClick={() => setOpen(false)}>

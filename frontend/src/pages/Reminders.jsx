@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import ReminderCard from '../components/reminders/ReminderCard';
 import ReminderFormModal from '../components/reminders/ReminderFormModal';
-import LoadingSpinner from '../components/common/LoadingSpinner';
+import RecordSkeleton from '../components/common/RecordSkeleton';
 import { useNotification } from '../context/NotificationContext';
 import * as reminderService from '../services/reminderService';
 
@@ -43,7 +43,7 @@ const Reminders = () => {
       await reminderService.updateReminder(reminder._id, {
         isActive: !reminder.isActive,
       });
-      setReminders((prev) => prev.map((r) => (r._id === reminder._id ? { ...r, isActive: !r.isActive } : r)));
+      setReminders((prev) => prev.map((r) => (r._id === reminder._id ? { ...r, isActive: !reminder.isActive } : r)));
       addNotification(`Reminder ${!reminder.isActive ? 'activated' : 'deactivated'}`, 'info');
     } catch (err) {
       console.error('Failed to toggle reminder:', err);
@@ -76,7 +76,7 @@ const Reminders = () => {
       </div>
 
       {loading ? (
-        <LoadingSpinner size="large" message="Loading your health alarms..." />
+        <RecordSkeleton message="Loading your health alarms..." />
       ) : reminders.length === 0 ? (
         <div className="p-12 text-left med-card bg-white rounded-2xl border border-slate-200 text-slate-500 text-sm">
           No reminders scheduled.

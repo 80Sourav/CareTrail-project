@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import SubmitButton from '../components/common/SubmitButton';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useNotification } from '../context/NotificationContext';
@@ -169,9 +170,7 @@ const Profile = () => {
         </div>
 
         <div className="flex justify-end pt-4 border-t border-slate-200">
-          <button type="submit" disabled={loading} className="primary">
-            {loading ? 'Saving Profile...' : 'Save Health Profile'}
-          </button>
+          <SubmitButton busy={loading} pending="Saving…">Save Health Profile</SubmitButton>
         </div>
       </form>
       <button
